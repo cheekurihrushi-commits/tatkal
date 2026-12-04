@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tatkal Family Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, quick, trustworthy — a pocket tool for the booking rush
+   IDEA: a temple ticket-counter slip — kumkum red band, turmeric stamp, big readable numbers
+   PICTURE: booking mode's countdown ring and the giant "Copy & next" card
+   COLOUR and TYPE: kumkum red, turmeric yellow, white; Baloo 2 headings + Hind body (Indian type foundries)
+   LAYOUT: one 560px phone column, sticky red header, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3f1,#140a0b);--card:light-dark(#fff,#221214);--ink:light-dark(#1f1113,#f7ecea);--mute:light-dark(#6e5b5e,#bba7a5);--line:light-dark(#ebe1de,#3a2326);--red:#c8102e;--red-d:light-dark(#a00c25,#ff7486);--gold:#f6b40e;--gold-s:light-dark(#fff4d6,#33260a);--soft:light-dark(#fbeef0,#2e1518)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.cd,.ns-v,.av{font-family:'Baloo 2','Hind',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gopuram" viewBox="0 0 32 32"><path fill="currentColor" d="M16 2.5 18.4 6h-4.8zM12.6 7h6.8l1.2 4H11.4zM10.6 12h10.8l1.3 5H9.3zM8.4 18h15.2l1.4 6H7zM5.5 25h21v4.5h-21z"/><path fill="var(--red)" d="M14.2 26.2h3.6v3.3h-3.6z"/></symbol></svg>
+
+<style>
+.lock{position:fixed;inset:0;z-index:15;overflow:auto;display:grid;place-items:center;padding:24px 16px;color:#fff;background:radial-gradient(circle at 50% 0,#e3233f 0,transparent 60%),radial-gradient(circle at 100% 100%,#8f0820 0,transparent 55%),var(--red)}
+.lk-in{width:min(340px,100%);text-align:center;display:grid;justify-items:center;gap:4px}
+.mark-big{width:64px;height:64px;color:var(--gold)}
+.lock h1{margin:0;font-size:44px;line-height:1.05}.lk-tag{margin:0 0 18px;opacity:.9}
+.lock h2{font-size:20px;margin:0;line-height:1.2}
+.dots{display:flex;gap:14px;height:20px;margin:12px 0 4px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}.dots i.on{background:#fff}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.lk-sub{min-height:44px;font-size:14px;opacity:.92;margin:4px 0 10px;max-width:300px}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center}
+.pad button{width:72px;height:72px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font:600 26px 'Baloo 2',sans-serif;cursor:pointer}
+.pad button:active{background:rgba(255,255,255,.32)}.pad .fn{background:transparent;font:600 16px 'Hind',sans-serif}
+.link{background:none;border:0;color:#fff;text-decoration:underline;min-height:44px;font-size:15px;cursor:pointer}
+.lock .tog{color:#fff;margin-top:14px}.lock .tog input{accent-color:var(--gold)}
+</style>
+<div id="lock" class="lock" hidden>
+  <div class="lk-in">
+    <svg class="mark-big" aria-hidden="true"><use href="#gopuram"/></svg>
+    <h1>Tatkal</h1>
+    <p class="lk-tag">Family details, ready to paste in seconds</p>
+    <h2 id="lk-title">Enter your PIN</h2>
+    <div id="lk-dots" class="dots" aria-live="polite"></div>
+    <p id="lk-sub" class="lk-sub"></p>
+    <div class="pad">
+      <button data-act="key" data-k="1">1</button><button data-act="key" data-k="2">2</button><button data-act="key" data-k="3">3</button>
+      <button data-act="key" data-k="4">4</button><button data-act="key" data-k="5">5</button><button data-act="key" data-k="6">6</button>
+      <button data-act="key" data-k="7">7</button><button data-act="key" data-k="8">8</button><button data-act="key" data-k="9">9</button>
+      <button class="fn" data-act="key" data-k="del" aria-label="Delete">Delete</button><button data-act="key" data-k="0">0</button><button class="fn" data-act="key" data-k="ok" id="lk-ok">Done</button>
+    </div>
+    <label id="lk-sample" class="tog"><input id="lk-sample-cb" type="checkbox" checked> Add a sample family to try it out</label>
+    <button id="lk-forgot" class="link" data-act="reset">Forgot PIN?</button>
+    <button id="lk-cancel" class="link" data-act="cancel-pin" hidden>Cancel</button>
+  </div>
+</div>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--red);color:#fff;padding:10px max(16px,calc(50% - 264px));display:flex;align-items:center;gap:10px}
+.top .mk{width:32px;height:32px;color:var(--gold);flex:none}
+.top h1{margin:0;font-size:24px;line-height:1}.top small{display:block;opacity:.88;font-size:13px}
+.lockb{margin-left:auto;background:rgba(255,255,255,.16);border:0;border-radius:12px;min-height:44px;padding:0 14px;color:#fff;font-weight:600;cursor:pointer}
+main{max-width:560px;margin:0 auto;padding:16px 16px 112px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav button{flex:1;max-width:140px;background:none;border:0;display:grid;justify-items:center;gap:1px;padding:6px 0;font-size:13px;color:var(--mute);min-height:54px;border-radius:12px;cursor:pointer}
+.nav button[aria-current=page]{color:var(--red-d);font-weight:600}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 14px}
+.card h3{margin:0 0 8px;font-size:20px;line-height:1.15}
+.note{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.btn{border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn.red{background:var(--red);color:#fff}.btn.ghost{background:var(--soft);color:var(--red-d)}.btn.danger{background:transparent;color:var(--red-d);border:1.5px solid currentColor}
+.btn.wide{width:100%;margin-top:8px}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}.btn.big{flex:1;min-height:58px;font-size:19px}.btn:disabled{opacity:.4}
+.bar{display:flex;gap:10px;margin-bottom:14px}
+.search,.fld input,.fld select,.fld textarea,.add input{width:100%;min-height:46px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;font-size:16px}
+.search{flex:1;margin-bottom:12px}.bar .search{margin:0}
+.fld{display:grid;gap:4px;margin:0 0 10px}.fld>span{font-size:13px;color:var(--mute);font-weight:500}
+.fld textarea{font-size:13px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:380px){.two{grid-template-columns:minmax(0,1fr)}}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,16px);opacity:0;z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;max-width:90vw;transition:.2s;pointer-events:none;text-align:center;overflow-wrap:anywhere}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast.warn{background:var(--red);color:#fff}
+</style>
+<div id="app" hidden>
+  <header class="top">
+    <svg class="mk" aria-hidden="true"><use href="#gopuram"/></svg>
+    <div><h1>Tatkal</h1><small>Family quick-fill vault</small></div>
+    <button class="lockb" data-act="lock">Lock</button>
+  </header>
+  <main>
+    <section id="v-family" class="view"></section>
+    <section id="v-book" class="view" hidden></section>
+    <section id="v-snips" class="view" hidden></section>
+    <section id="v-more" class="view" hidden></section>
+  </main>
+  <nav class="nav" aria-label="Sections">
+    <button data-act="nav" data-v="family"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.6 14.2c2.6-.3 4.7 1.3 5.4 4.3"/></svg>Family</button>
+    <button data-act="nav" data-v="book"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7"/><path d="M12 9.5v4l2.6 2M9.5 3h5M12 3v3.5"/></svg>Booking</button>
+    <button data-act="nav" data-v="snips"><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5v-1h6v1M9 10h6M9 14h6M9 18h3"/></svg>Snippets</button>
+    <button data-act="nav" data-v="more"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
+  </nav>
+</div>
+
+<style>
+.pc{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:12px;overflow:hidden}
+.pc-head{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:14px 16px;text-align:left;cursor:pointer}
+.av{width:46px;height:46px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:600;font-size:18px;flex:none}
+.pc-t{flex:1;display:grid}.pc-t b{font-size:18px;line-height:1.25}.pc-t small{color:var(--mute);font-size:14px}
+.tag{font-size:11px;font-weight:600;background:var(--gold-s);color:var(--ink);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.chev{font-size:26px;color:var(--mute);transition:transform .2s;line-height:1}.pc.open .chev{transform:rotate(90deg)}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l c" "v c";align-items:center;column-gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 16px;text-align:left;cursor:pointer;min-height:58px}
+.row:active{background:var(--soft)}
+.rl{grid-area:l;font-size:13px;color:var(--mute)}
+.rv{grid-area:v;font-size:17px;font-weight:500;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-variant-numeric:tabular-nums}
+.cp{grid-area:c;font-size:13px;font-weight:600;color:var(--red-d);background:var(--soft);border-radius:999px;padding:6px 12px}
+.pc-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 14px}
+.empty{text-align:center;padding:28px 16px}.empty svg{width:72px;height:72px;color:var(--gold)}
+</style>
+
+<style>
+.tpls{display:flex;gap:8px;margin:0 -16px 14px;padding:0 16px 2px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:42px;padding:0 16px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.clock{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;transition:background .3s}
+.ring-w{position:relative;width:150px;height:150px}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.r0{fill:none;stroke:var(--line);stroke-width:9}.r1{fill:none;stroke:var(--gold);stroke-width:9;stroke-linecap:round;transition:stroke-dasharray .25s linear}
+.clock-in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.cd{font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd-s{font-size:12px;color:var(--mute);margin-top:6px;white-space:nowrap}
+.now{font-size:14px;color:var(--mute)}.now b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:17px}
+.tip{font-size:14px;margin:6px 0 0;line-height:1.35}
+.clock[data-s=hot] .r1{stroke:var(--red)}.clock[data-s=hot] .cd{color:var(--red-d);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.clock[data-s=live]{background:var(--red);border-color:var(--red);color:#fff}
+.clock[data-s=live] .r1{stroke:#fff}.clock[data-s=live] .r0{stroke:rgba(255,255,255,.3)}
+.clock[data-s=live] .cd-s,.clock[data-s=live] .now,.clock[data-s=live] .now b,.clock[data-s=live] .fld>span{color:#fff}
+@media(max-width:400px){.clock{grid-template-columns:minmax(0,1fr)}.ring-w{margin:0 auto}}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pchip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 8px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.pchip i{width:26px;height:26px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;font-style:normal;font-size:14px;color:#fff}
+.pchip.on{border-color:var(--c);background:var(--soft)}.pchip.on i{background:var(--c)}
+.q-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.q-n{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.now-step{background:var(--gold-s);border-radius:16px;padding:14px 16px;margin:6px 0 12px}
+.now-step small{color:var(--mute);font-size:13px}.ns-l{font-weight:600}
+.ns-v{font-size:clamp(22px,7vw,30px);font-weight:700;line-height:1.15;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin-top:2px}
+.ns-v.miss{color:var(--red-d);font-size:18px}
+.bar-p{height:6px;border-radius:6px;background:light-dark(#f1dfa8,#5a440c);margin-top:12px;overflow:hidden}.bar-p i{display:block;height:100%;background:var(--red);transition:width .2s}
+.q-btns{display:flex;gap:8px;margin-bottom:6px}
+.steps{list-style:none;margin:0;padding:0}.sg{font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+.st{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;border-radius:12px;padding:9px 12px;min-height:44px;text-align:left;cursor:pointer}
+.st b{font-weight:500;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.st.cur{background:var(--soft);box-shadow:inset 0 0 0 2px var(--red)}
+.st.done span::before{content:'✓ ';color:var(--red-d);font-weight:700}.st.done b{color:var(--mute)}
+.fill{border-color:var(--gold);box-shadow:inset 0 4px 0 var(--gold)}
+.howto{padding-left:22px;margin:14px 0 8px;display:grid;gap:8px;font-size:15px}
+.checks{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:4px}
+.checks label{display:flex;gap:10px;align-items:flex-start;font-size:15px;min-height:36px;cursor:pointer}
+.checks input{width:22px;height:22px;accent-color:var(--red);flex:none;margin-top:1px}
+</style>
+
+<style>
+.sn{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:10px;overflow:hidden}
+.sn .row{border-bottom:0}.sn.pinned{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.sn-a{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 12px 16px}
+.hist{list-style:none;margin:0 -16px -16px;padding:0}.hist .note{padding:0 16px 12px}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sheet{position:fixed;inset:0;z-index:20;display:grid;align-items:end;justify-items:center;background:rgba(20,6,8,.55)}
+.sheet-in{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 16px 0;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}}
+.sheet h2{margin:0 0 12px;font-size:26px;line-height:1.1}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;font-size:15px;margin-bottom:8px;color:var(--red-d)}
+.xr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 44px;gap:8px;margin-bottom:8px}
+.xr input{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-size:16px}
+.x{border:0;background:var(--soft);border-radius:12px;font-size:22px;color:var(--red-d);cursor:pointer}
+.sheet-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.sp{flex:1}
+</style>
+<div id="sheet" class="sheet" hidden><div class="sheet-in" id="sheet-in" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<datalist id="rels"><option>Self</option><option>Spouse</option><option>Father</option><option>Mother</option><option>Son</option><option>Daughter</option><option>Brother</option><option>Sister</option><option>Grandfather</option><option>Grandmother</option><option>Father-in-law</option><option>Mother-in-law</option></datalist>
+<datalist id="states"><option>Andhra Pradesh</option><option>Telangana</option><option>Karnataka</option><option>Tamil Nadu</option><option>Kerala</option><option>Maharashtra</option><option>Odisha</option><option>Rajasthan</option><option>Gujarat</option><option>Delhi</option><option>Uttar Pradesh</option><option>Madhya Pradesh</option><option>West Bengal</option><option>Bihar</option><option>Punjab</option><option>Haryana</option><option>Goa</option></datalist>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const pad=n=>String(n).padStart(2,'0');
+
+/* ---------- storage + encryption ---------- */
+const LSK='tatkal.vault.v1';
+let mem=null, persistOK=true;
+try{localStorage.setItem('tk.t','1');localStorage.removeItem('tk.t')}catch(e){persistOK=false}
+const lsGet=()=>{try{return localStorage.getItem(LSK)??mem}catch(e){return mem}};
+const lsSet=v=>{mem=v;try{localStorage.setItem(LSK,v)}catch(e){}};
+const lsDel=()=>{mem=null;try{localStorage.removeItem(LSK)}catch(e){}};
+const te=new TextEncoder(), td=new TextDecoder();
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pin,salt){const b=await crypto.subtle.importKey('raw',te.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(obj,key,salt,n){const iv=crypto.getRandomValues(new Uint8Array(12));const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(JSON.stringify(obj))));return {v:1,n,s:b64(salt),i:b64(iv),c:b64(c)}}
+async function unseal(blob,pin){const salt=ub64(blob.s);const key=await derive(pin,salt);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(blob.i)},key,ub64(blob.c));return {data:JSON.parse(td.decode(pt)),key,salt}}
+
+let S=null,KEY=null,SALT=null,PLEN=4,view='family',saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(flush,200)}
+async function flush(){clearTimeout(saveT);if(S&&KEY){lsSet(JSON.stringify(await seal(S,KEY,SALT,PLEN)))}}
+
+/* ---------- data helpers ---------- */
+const IDS=[['aadhaar','Aadhaar','Aadhaar Card'],['pan','PAN','PAN Card'],['passport','Passport','Passport'],['voter','Voter ID','Voter ID'],['dl','Driving licence','Driving Licence']];
+const LAB={name:'Full name',rel:'Relation',gender:'Gender',dob:'Date of birth',age:'Age',mobile:'Mobile',email:'Email',line:'House / street',city:'City / Town',dist:'District',state:'State',pin:'PIN code',full:'Full address',idt:'ID proof type',idn:'ID number'};
+IDS.forEach(([k,l])=>LAB[k]=l+' number');
+const SENS=new Set(['aadhaar','pan','passport','voter','dl','idn']);
+const FAMROWS=['name','gender','dob','age','mobile','email','aadhaar','pan','passport','voter','dl','full','city','state','pin'];
+const clean=(k,v)=>{v=String(v||'').trim();if(k==='aadhaar')return v.replace(/\D/g,'');if(k==='pan'||k==='passport'||k==='voter'||k==='dl')return v.replace(/\s/g,'').toUpperCase();return v};
+function age(p){if(p.dob){const d=new Date(p.dob+'T00:00:00');if(!isNaN(d)){const n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return String(Math.max(0,a))}}return p.age?String(p.age):''}
+const fmtDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${m[3]}/${m[2]}/${m[1]}`:(s||'')};
+function fullAddr(p){const a=p.addr||{};return [a.line,a.city,a.dist&&a.dist!==a.city?a.dist:'',a.state,a.pin].filter(Boolean).join(', ')}
+function pickId(p,pref){const ids=p.ids||{};if(ids[pref])return IDS.find(x=>x[0]===pref);return IDS.find(x=>ids[x[0]])||null}
+function val(p,k,o={}){
+  switch(k){
+    case 'name':return o.upper?(p.name||'').toUpperCase():(p.name||'');
+    case 'age':return age(p);
+    case 'dob':return fmtDate(p.dob);
+    case 'full':return fullAddr(p);
+    case 'idt':{const i=pickId(p,o.idt);return i?i[2]:''}
+    case 'idn':{const i=pickId(p,o.idt);return i?clean(i[0],p.ids[i[0]]):''}
+    case 'line':case 'city':case 'dist':case 'state':case 'pin':return (p.addr||{})[k]||'';
+  }
+  if(IDS.some(x=>x[0]===k))return clean(k,(p.ids||{})[k]);
+  return p[k]||'';
+}
+const pretty=(k,v)=>(k==='aadhaar'||(k==='idn'&&/^\d{12}$/.test(v)))?v.replace(/(\d{4})(?=\d)/g,'$1 '):v;
+const mask=v=>v?'•••• '+String(v).slice(-4):'';
+const first=n=>(n||'').trim().split(/\s+/)[0]||'';
+const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const hue=n=>{let h=7;for(const c of n||'')h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 58% 42%)`};
+const hms=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const hm12=d=>{let h=d.getHours();const ap=h<12?'AM':'PM';h=h%12||12;return `${h}:${pad(d.getMinutes())}${d.getSeconds()?':'+pad(d.getSeconds()):''} ${ap}`};
+const dur=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+pad(m):pad(m))+':'+pad(x)};
+const ago=t=>{const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};
+
+function fresh(sample){
+  const s={people:[],snips:[],hist:[],book:{tpl:'ttd',time:'10:00:00',sel:[],upper:true,idt:'aadhaar',contact:'',checks:{}},set:{lock:3,keepBook:true,hist:true}};
+  if(sample){
+    const addr={line:'4-12, Gandhi Road',city:'Tirupati',dist:'Tirupati',state:'Andhra Pradesh',pin:'517501'};
+    const a={id:uid(),sample:true,name:'Ravi Kumar',rel:'Self',gender:'Male',dob:'1986-08-14',age:'',mobile:'9876543210',email:'ravi.kumar@example.com',ids:{aadhaar:'234567890123',pan:'ABCPK1234D',passport:'',voter:'',dl:''},addr,extra:[{k:'Vehicle number',v:'AP 03 AB 1234'}]};
+    const b={id:uid(),sample:true,name:'Lakshmi Kumar',rel:'Spouse',gender:'Female',dob:'1990-02-03',age:'',mobile:'9876500011',email:'',ids:{aadhaar:'345678901234',pan:'',passport:'',voter:'',dl:''},addr:{...addr},extra:[]};
+    const c={id:uid(),sample:true,name:'Sai Kumar',rel:'Son',gender:'Male',dob:'2014-06-21',age:'',mobile:'',email:'',ids:{aadhaar:'456789012345',pan:'',passport:'',voter:'',dl:''},addr:{...addr},extra:[]};
+    s.people=[a,b,c];
+    s.snips=[{id:uid(),l:'UPI ID',v:'ravikumar@okaxis',pin:true},{id:uid(),l:'IRCTC username',v:'ravikumar86',pin:false},{id:uid(),l:'Office address',v:'2nd Floor, Sri Sai Towers, Tirupati 517501',pin:false}];
+    s.book.sel=[a.id,b.id];s.book.contact=a.id;
+  }
+  return s;
+}
+function normalize(d){
+  const f=fresh(false);d=d&&typeof d==='object'?d:{};
+  return {people:(Array.isArray(d.people)?d.people:[]).map(p=>({ids:{},addr:{},extra:[],...p})),snips:Array.isArray(d.snips)?d.snips:[],hist:Array.isArray(d.hist)?d.hist:[],book:{...f.book,...(d.book||{})},set:{...f.set,...(d.set||{})}};
+}
+
+/* ---------- UI basics ---------- */
+let toastT;
+function toast(msg,kind){const t=$('#toast');t.textContent=msg;t.className='toast on'+(kind?' '+kind:'');clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast'+(kind?' '+kind:''),1800)}
+let pendingConfirm=null,pendingImport=null;
+function openSheet(html){$('#sheet-in').innerHTML=html;$('#sheet').hidden=false;$('#sheet-in').scrollTop=0}
+function closeSheet(){$('#sheet').hidden=true;$('#sheet-in').innerHTML='';pendingConfirm=null}
+function confirmSheet(title,msg,btn,fn){openSheet(`<h2>${esc(title)}</h2><p class="note">${esc(msg)}</p><div class="sheet-foot"><button class="btn ghost" data-act="close">Cancel</button><span class="sp"></span><button class="btn red" data-act="confirm-yes">${esc(btn)}</button></div>`);pendingConfirm=fn}
+
+async function copyText(v){
+  try{await navigator.clipboard.writeText(v);return true}catch(e){
+    try{const t=document.createElement('textarea');t.value=v;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,v.length);const ok=document.execCommand('copy');t.remove();return ok}catch(e2){return false}
+  }
+}
+async function copy(v,l,s){
+  if(!v){toast(`${l}: nothing saved yet`,'warn');return false}
+  const ok=await copyText(v);
+  if(!ok){toast('Copy was blocked — long-press the text to copy','warn');return false}
+  if(S&&S.set.hist){S.hist=S.hist.filter(h=>h.v!==v);S.hist.unshift({l,v,t:Date.now(),s:!!s});if(S.hist.length>20)S.hist.length=20;save()}
+  toast(`Copied ${l} · ${s?mask(v):(v.length>26?v.slice(0,26)+'…':v)}`);
+  return true;
+}
+
+/* ---------- lock screen ---------- */
+let lk={mode:'unlock',pin:'',first:'',fails:0,until:0,changing:false};
+function storedLen(){try{return JSON.parse(lsGet()).n||4}catch(e){return 4}}
+function showLock(){$('#app').hidden=true;$('#lock').hidden=false;lk={mode:lsGet()?'unlock':'setup',pin:'',first:'',fails:lk.fails,until:lk.until,changing:false};drawLock()}
+function drawLock(msg){
+  const n=lk.mode==='unlock'?storedLen():lk.mode==='confirm'?lk.first.length:6;
+  $('#lk-title').textContent={unlock:'Enter your PIN',setup:lk.changing?'Choose a new PIN':'Create a 4–6 digit PIN',confirm:'Enter the same PIN again'}[lk.mode];
+  $('#lk-dots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<lk.pin.length?'on':''}"></i>`).join('');
+  $('#lk-sub').textContent=msg||(lk.mode==='unlock'?'Your family details are encrypted on this device.':lk.mode==='setup'?'Type 4 to 6 digits, then tap Done. This PIN encrypts everything and can’t be recovered.':'One more time to be sure.');
+  $('#lk-sample').hidden=!(lk.mode==='setup'&&!lk.changing);
+  $('#lk-forgot').hidden=lk.mode!=='unlock';
+  $('#lk-cancel').hidden=!lk.changing;
+  $('#lk-ok').style.visibility=lk.mode==='setup'?'visible':'hidden';
+}
+function shake(){const d=$('#lk-dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}
+function lockKey(k){
+  if(Date.now()<lk.until){drawLock(`Too many tries. Wait ${Math.ceil((lk.until-Date.now())/1000)} seconds.`);return}
+  if(k==='del'){lk.pin=lk.pin.slice(0,-1);drawLock();return}
+  if(k==='ok'){if(lk.mode==='setup')setupNext();return}
+  if(lk.pin.length>=6)return;
+  lk.pin+=k;drawLock();
+  if(lk.mode==='unlock'&&lk.pin.length===storedLen())tryUnlock();
+  else if(lk.mode==='confirm'&&lk.pin.length===lk.first.length)setupNext();
+}
+async function tryUnlock(){
+  $('#lk-sub').textContent='Unlocking…';
+  try{const r=await unseal(JSON.parse(lsGet()),lk.pin);S=normalize(r.data);KEY=r.key;SALT=r.salt;PLEN=lk.pin.length;lk.fails=0;enterApp()}
+  catch(e){lk.fails++;lk.pin='';if(lk.fails>=5){lk.until=Date.now()+30000;lk.fails=0}shake();drawLock('Wrong PIN — try again')}
+}
+async function setupNext(){
+  if(lk.mode==='setup'){if(lk.pin.length<4){shake();drawLock('Use at least 4 digits');return}lk.first=lk.pin;lk.pin='';lk.mode='confirm';drawLock();return}
+  if(lk.pin!==lk.first){lk.mode='setup';lk.pin='';lk.first='';shake();drawLock('The PINs didn’t match — start again');return}
+  $('#lk-sub').textContent='Securing your vault…';
+  SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await derive(lk.pin,SALT);PLEN=lk.pin.length;
+  const changed=lk.changing;
+  if(!changed)S=fresh($('#lk-sample-cb').checked);
+  lk.changing=false;await flush();enterApp();toast(changed?'PIN changed':'Vault ready');
+}
+function startChangePin(){$('#app').hidden=true;$('#lock').hidden=false;lk={mode:'setup',pin:'',first:'',fails:0,until:0,changing:true};drawLock()}
+function enterApp(){$('#lock').hidden=true;$('#app').hidden=false;lastAct=Date.now();render()}
+async function lockNow(){await flush();S=null;KEY=null;closeSheet();showLock()}
+
+let lastAct=Date.now();
+['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{if(!S)return;const m=+S.set.lock;if(!m)return;if(view==='book'&&S.set.keepBook)return;if(Date.now()-lastAct>m*60000)lockNow()},5000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+/* ---------- views ---------- */
+let opened={},reveal={},q='',sq='',bq={pos:0,done:new Set()},backupCode='';
+function render(){
+  $$('.view').forEach(v=>v.hidden=v.id!=='v-'+view);
+  $$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view?'page':'false'));
+  ({family:renderFamily,book:renderBook,snips:renderSnips,more:renderMore})[view]();
+}
+
+function renderFamily(){
+  $('#v-family').innerHTML=`<div class="bar"><input id="q-fam" class="search" type="search" placeholder="Search names, numbers, places" value="${esc(q)}" aria-label="Search family"><button class="btn red" data-act="add-person">+ Add</button></div>
+  ${S.people.some(p=>p.sample)?'<p class="note">The people marked Sample are made up so you can try things — edit or delete them anytime.</p>':''}
+  <div id="fam-list"></div>`;
+  renderFamList();
+}
+function renderFamList(){
+  const list=S.people.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
+  $('#fam-list').innerHTML=list.length?list.map(card).join(''):S.people.length?'<p class="note">No one matches that search.</p>':`<div class="card empty"><svg aria-hidden="true"><use href="#gopuram"/></svg><h3>Add the people you book for</h3><p class="note">Save each family member’s name, age, ID and address once. Then copy any detail with one tap.</p><button class="btn red" data-act="add-person">+ Add family member</button></div>`;
+}
+const row=(id,k,label,v,show)=>`<button class="row" data-act="copy-f" data-id="${id}" data-k="${k}"><span class="rl">${esc(label)}</span><span class="rv">${esc(show||!SENS.has(k)?pretty(k,v):mask(v))}</span><span class="cp">Copy</span></button>`;
+function card(p){
+  const o=opened[p.id],r=reveal[p.id],a=age(p);
+  const meta=[p.rel,a&&a+' yrs',p.gender].filter(Boolean).join(' · ');
+  const rows=o?FAMROWS.map(k=>{const v=val(p,k);return v?row(p.id,k,LAB[k],v,r):''}).join('')+(p.extra||[]).map((e,i)=>e.v?row(p.id,'x'+i,e.k||'Note',e.v,true):'').join(''):'';
+  return `<article class="pc ${o?'open':''}" style="--c:${hue(p.name)}">
+  <button class="pc-head" data-act="toggle" data-id="${p.id}" aria-expanded="${!!o}"><span class="av">${esc(initials(p.name))}</span><span class="pc-t"><b>${esc(p.name||'Unnamed')}${p.sample?'<span class="tag">Sample</span>':''}</b><small>${esc(meta||'Tap to see details')}</small></span><span class="chev" aria-hidden="true">›</span></button>
+  ${o?`<div class="rows">${rows||'<p class="note" style="padding:0 16px">No details yet — tap Edit.</p>'}</div><div class="pc-actions"><button class="btn ghost sm" data-act="copy-all" data-id="${p.id}">Copy all as text</button><button class="btn ghost sm" data-act="reveal" data-id="${p.id}">${r?'Hide ID numbers':'Show ID numbers'}</button><button class="btn ghost sm" data-act="edit" data-id="${p.id}">Edit</button></div>`:''}
+  </article>`;
+}
+const xrow=e=>`<div class="xr"><input class="xk" placeholder="Label" aria-label="Field label" value="${esc(e?.k||'')}"><input class="xv" placeholder="Value" aria-label="Field value" value="${esc(e?.v||'')}"><button type="button" class="x" data-act="rm-x" aria-label="Remove field">×</button></div>`;
+function editPerson(id){
+  const p=(id&&S.people.find(x=>x.id===id))||{id:'',name:'',rel:'',gender:'',dob:'',age:'',mobile:'',email:'',ids:{},addr:{},extra:[]};
+  const inp=(k,l,v,type='text',ex='')=>`<label class="fld"><span>${l}</span><input id="f-${k}" type="${type}" value="${esc(v||'')}" autocomplete="off" ${ex}></label>`;
+  const ad=p.addr||{};
+  openSheet(`<h2>${p.id?'Edit':'Add'} family member</h2>
+  <form id="pf" data-id="${esc(p.id)}">
+  <fieldset><legend>Basics</legend>
+    ${inp('name','Full name, exactly as on the ID',p.name)}
+    <div class="two">${inp('rel','Relation',p.rel,'text','list="rels"')}<label class="fld"><span>Gender</span><select id="f-gender">${['','Male','Female','Transgender'].map(g=>`<option value="${g}" ${g===(p.gender||'')?'selected':''}>${g||'Select'}</option>`).join('')}</select></label></div>
+    <div class="two">${inp('dob','Date of birth',p.dob,'date')}${inp('age','Age (if no date of birth)',p.age,'number','inputmode="numeric" min="0" max="120"')}</div>
+    <div class="two">${inp('mobile','Mobile',p.mobile,'tel','inputmode="numeric" maxlength="10"')}${inp('email','Email',p.email,'email')}</div>
+  </fieldset>
+  <fieldset><legend>Photo ID numbers</legend>${IDS.map(([k,l])=>inp(k,l+' number',k==='aadhaar'?pretty('aadhaar',clean('aadhaar',(p.ids||{})[k])):(p.ids||{})[k],'text',k==='aadhaar'?'inputmode="numeric" maxlength="14"':'autocapitalize="characters"')).join('')}</fieldset>
+  <fieldset><legend>Address</legend>${inp('line','House no. / street / area',ad.line)}<div class="two">${inp('city','City / Town',ad.city)}${inp('dist','District',ad.dist)}</div><div class="two">${inp('state','State',ad.state,'text','list="states"')}${inp('pin','PIN code',ad.pin,'text','inputmode="numeric" maxlength="6"')}</div></fieldset>
+  <fieldset><legend>Other details</legend><p class="note">Anything else forms ask for — occupation, vehicle number, ration card…</p><div id="xf">${(p.extra||[]).map(xrow).join('')}</div><button type="button" class="btn ghost sm" data-act="add-x">+ Add a field</button></fieldset>
+  <div class="sheet-foot">${p.id?`<button type="button" class="btn danger" data-act="del-person" data-id="${p.id}">Delete</button>`:''}<span class="sp"></span><button type="button" class="btn ghost" data-act="close">Cancel</button><button class="btn red" type="submit">Save</button></div>
+  </form>`);
+}
+function savePerson(f){
+  const g=k=>($('#f-'+k)?.value||'').trim(),id=f.dataset.id,name=g('name');
+  if(!name){toast('Add a name first','warn');$('#f-name').focus();return}
+  const p={id:id||uid(),name,rel:g('rel'),gender:g('gender'),dob:g('dob'),age:g('age'),mobile:g('mobile').replace(/\D/g,''),email:g('email'),
+    ids:Object.fromEntries(IDS.map(([k])=>[k,clean(k,g(k))])),
+    addr:{line:g('line'),city:g('city'),dist:g('dist'),state:g('state'),pin:g('pin').replace(/\D/g,'')},
+    extra:$$('#xf .xr').map(r=>({k:$('.xk',r).value.trim(),v:$('.xv',r).value.trim()})).filter(e=>e.k||e.v)};
+  const i=S.people.findIndex(x=>x.id===id);
+  if(i>=0)S.people[i]=p;else S.people.push(p);
+  opened[p.id]=true;save();closeSheet();render();
+  const warn=p.ids.aadhaar&&p.ids.aadhaar.length!==12?' — check Aadhaar has 12 digits':p.mobile&&p.mobile.length!==10?' — check mobile has 10 digits':'';
+  toast('Saved '+first(name)+warn,warn?'warn':'');
+}
+
+/* ---------- one-tap fill (runs on the booking site as a bookmark; must stay self-contained) ---------- */
+async function tkFill(D,root){
+  root=root||document;
+  var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+  var N=function(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim()};
+  var vis=function(el){if(!el)return false;var r=el.getBoundingClientRect(),cs=getComputedStyle(el);return !el.disabled&&el.getAttribute('aria-disabled')!=='true'&&cs.display!=='none'&&cs.visibility!=='hidden'&&(r.width>0||r.height>0)};
+  var txt=function(node,el){return Array.from(node.childNodes).filter(function(n){return !(n===el||(n.contains&&n.contains(el)))&&n.nodeName!=='SELECT'}).map(function(n){return n.textContent}).join(' ')};
+  var direct=function(el){var t=[];
+    if(el.id){try{var l=document.querySelector('label[for="'+CSS.escape(el.id)+'"]');if(l)t.push(l.textContent)}catch(e){}}
+    var p=el.closest('label');if(p)t.push(txt(p,el));
+    var lb=el.getAttribute('aria-labelledby');if(lb)lb.split(' ').forEach(function(i){var x=document.getElementById(i);if(x&&!x.contains(el))t.push(x.textContent)});
+    t.push(el.getAttribute('aria-label'),el.placeholder,el.name,el.id,el.getAttribute('formcontrolname'),el.title);
+    var ff=el.closest('mat-form-field,.mat-form-field,.mat-mdc-form-field,.form-group,.form-field,.p-field,.field,.input-group');
+    if(ff&&ff.querySelectorAll('input,select,textarea,[role=combobox]').length<=2){var lab=ff.querySelector('label,mat-label,.mat-label,.label');if(lab&&!lab.contains(el))t.push(lab.textContent)}
+    return N(t.filter(Boolean).join(' | '))};
+  var near=function(el){var q=el;for(var i=0;i<3&&q.parentElement;i++){q=q.parentElement;var s=N(txt(q,el));if(s.length>1&&s.length<50)return s}return ''};
+  var kind=function(s,sel){
+    if(!s||/captcha|otp|password|search|login|user ?name|userid|coupon|promo/.test(s))return null;
+    if(/e-?mail/.test(s))return 'email';
+    if(/mobile|phone|cell/.test(s))return 'mobile';
+    if(/pin ?code|pincode|postal|zip/.test(s))return 'pin';
+    if(/country|nationality/.test(s))return 'country';
+    if(/(^|[^a-z])state([^a-z]|$)/.test(s))return 'state';
+    if(/district/.test(s))return 'dist';
+    if(/city|town|village/.test(s))return 'city';
+    if(/address/.test(s))return 'addr';
+    if(/gender|(^|[^a-z])sex([^a-z]|$)/.test(s))return 'gender';
+    if(/birth|(^|[^a-z])dob([^a-z]|$)/.test(s))return 'dob';
+    if(/(^|[^a-z])age([^a-z]|$)/.test(s))return 'age';
+    if(/name/.test(s)&&!/(^|[^a-z])(no|num|number|type)([^a-z]|$)/.test(s)){if(/first ?name|fname|given/.test(s))return 'fname';if(/last ?name|lname|surname/.test(s))return 'lname';return 'name'}
+    if(/proof|(^|[^a-z])id([^a-z]|$)|identity|document|aadh?aa?r|idtype|idno|idnum|photoid/.test(s)){return (sel||(/type|kind/.test(s)&&!/(^|[^a-z])(no|num|number)([^a-z]|$)/.test(s)))?'idt':'idn'}
+    return null};
+  var fire=function(el,list){list.forEach(function(e){el.dispatchEvent(new Event(e,{bubbles:true}))})};
+  var idTok=function(v){v=N(v);return /aadh/.test(v)?/aadh?aa?r|uid/:/pan/.test(v)?/pan/:/pass/.test(v)?/passport/:/voter/.test(v)?/voter|epic|election/:/driv/.test(v)?/driv|licen/:null};
+  var matchOpt=function(texts,v,k){var nv=N(v),tok=k==='idt'?idTok(v):null,i;
+    for(i=0;i<texts.length;i++)if(texts[i][0]===nv||texts[i][1]===nv)return i;
+    for(i=0;i<texts.length;i++){var t=texts[i][0]+' '+texts[i][1];if(!t.trim())continue;if(tok?tok.test(t):(texts[i][0].indexOf(nv)===0||texts[i][0]===nv[0]||texts[i][1]===nv[0]))return i}
+    return -1};
+  var has=function(text,v,k){var t=N(text),nv=N(v);if(k==='idt'){var tk=idTok(v);if(tk)return tk.test(t)}return new RegExp('(^|[^a-z0-9])'+nv.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z0-9]|$)').test(t)};
+  var rlab=function(r){var l=r.closest('label');return N((l?txt(l,r):'')+' '+(r.id?(document.querySelector('label[for="'+r.id+'"]')||{}).textContent||'':'')+' '+r.value)};
+  var dobFmt=function(v,el){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);return m&&el.type!=='date'?m[3]+'/'+m[2]+'/'+m[1]:v};
+  var P=D.p||[];
+  var want=function(k,i){if(k==='mobile')return D.m;if(k==='email')return D.e;if(D.a&&k in D.a)return D.a[k];var p=P[i];if(!p)return null;var w=(p.name||'').split(' ');
+    if(k==='fname')return w.length>1?w.slice(0,-1).join(' '):p.name;if(k==='lname')return w.length>1?w[w.length-1]:'';return p[k]};
+  var collect=function(){var groups={},F=[],seen=new Set();
+    Array.from(root.querySelectorAll('input,select,textarea,[role=combobox],[aria-haspopup=listbox],mat-select')).forEach(function(el){
+      if(seen.has(el)||el.closest('#tk-banner'))return;
+      var tag=el.tagName,t=(el.type||'').toLowerCase(),nat=tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA';
+      if(!nat){if(el.querySelector('select,textarea,input:not([readonly])'))return;if(!vis(el))return;el.querySelectorAll('input').forEach(function(x){seen.add(x)});F.push({el:el,cb:1});return}
+      if(/hidden|submit|button|checkbox|file|image|reset|password/.test(t))return;
+      if(t==='radio'){if(!el.name||!(vis(el)||vis(el.closest('label'))||vis(el.parentElement)))return;if(!groups[el.name]){groups[el.name]=[];F.push({r:groups[el.name]})}groups[el.name].push(el);return}
+      if(!vis(el))return;
+      if(tag==='INPUT'&&el.readOnly){var w=el.closest('[role=combobox],[aria-haspopup],mat-select,.p-dropdown,.ng-select,.dropdown');if(w){seen.add(w);F.push({el:w,cb:1,lab:el});return}F.push({el:el,cb:1,ro:1});return}
+      F.push({el:el});
+    });return F};
+  var kindOf=function(f){
+    if(f.r)return f.r.some(function(r){return /(^| )(m|f|male|female|transgender|others?)( |$)/.test(rlab(r))})?'gender':null;
+    var sel=!!f.cb||f.el.tagName==='SELECT',s=direct(f.lab||f.el);if(f.lab)s+=' | '+direct(f.el);
+    return kind(s,sel)||kind(near(f.el),sel)};
+  var labelOf=function(f){var e=f.r?f.r[0]:(f.lab||f.el);return (direct(e).split(' | ')[0]||near(e)).slice(0,40)};
+  var assign=function(){var cnt={},out=[];collect().forEach(function(f){var k=kindOf(f);if(!k){out.push({f:f,k:null});return}var i=cnt[k]=(cnt[k]===undefined?0:cnt[k]+1),v=want(k,i);if(v===null)return;out.push({f:f,k:k,i:i,v:v==null?'':String(v)})});return out};
+  var isSet=function(a){var f=a.f,v=a.v,k=a.k,el=f.el;if(!v)return false;
+    if(f.r)return f.r.some(function(r){return r.checked&&matchOpt([[rlab(r),N(r.value)]],v,k)===0});
+    if(f.cb){var cl=el.cloneNode(true);cl.querySelectorAll('ul,ol,li,[role=listbox],[role=option],mat-option,.dropdown-menu,.options,.option').forEach(function(x){x.remove()});return has(cl.textContent+' '+(el.value||'')+' '+((f.lab&&f.lab.value)||''),v,k)}
+    if(el.tagName==='SELECT'){var o=el.options[el.selectedIndex];return !!o&&o.value!==''&&matchOpt([[N(o.text),N(o.value)]],v,k)===0}
+    var cur=N(el.value),w=N(k==='dob'?dobFmt(v,el):v),dc=cur.replace(/\D/g,''),dw=w.replace(/\D/g,'');
+    return cur===w||(!!dw&&dc===dw&&!/[a-z]/.test(w))};
+  var typeIn=function(el,v){
+    el.focus();try{el.select()}catch(e){}
+    try{document.execCommand('insertText',false,v)}catch(e){}
+    if(N(el.value)!==N(v)){var pr=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(pr,'value').set.call(el,v);
+      try{el.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:v}))}catch(e){fire(el,['input'])}}
+    fire(el,['change']);try{el.blur()}catch(e){}};
+  var tap=function(el){['pointerdown','mousedown','pointerup','mouseup'].forEach(function(n){try{el.dispatchEvent(new MouseEvent(n,{bubbles:true,cancelable:true,view:window}))}catch(e){}});el.click()};
+  var optsNow=function(){return Array.from(document.querySelectorAll('[role=option],mat-option,.mat-option,.mat-mdc-option,.p-dropdown-item,.ng-option,.dropdown-item,.select2-results__option')).filter(vis)};
+  var okText=function(t,v,k){var nv=N(v);if(!t||t.length>40)return false;if(k==='idt'){var tk=idTok(v);if(tk)return tk.test(t)}return t===nv};
+  var leaves=function(v,k){var out=[];document.querySelectorAll('body *').forEach(function(e){if(e.children.length>4||e.closest('#tk-banner')||/^(SCRIPT|STYLE|OPTION|SELECT)$/.test(e.tagName))return;var t=N(e.textContent);if(!okText(t,v,k))return;if(Array.from(e.children).some(function(c){return okText(N(c.textContent),v,k)}))return;out.push(e)});return out};
+  var hit=function(e){var r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;var x=r.left+Math.min(r.width/2,20),y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;var h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h)||(h.contains(e)&&N(h.textContent)===N(e.textContent)))};
+  var center=function(e){var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+  var rcall=function(node,name,key,tgt){var pk=Object.keys(node).filter(function(x){return x.indexOf('__reactProps')===0})[0];var fn=pk&&node[pk]&&node[pk][name];if(typeof fn!=='function')return false;
+    try{fn({target:tgt||node,currentTarget:node,type:name.slice(2).toLowerCase(),key:key||'',keyCode:key==='Enter'?13:key==='ArrowDown'?40:0,preventDefault:function(){},stopPropagation:function(){},persist:function(){},isDefaultPrevented:function(){return false},isPropagationStopped:function(){return false},nativeEvent:{}})}catch(e){}return true};
+  var key=function(el,k){['keydown','keyup'].forEach(function(n){el.dispatchEvent(new KeyboardEvent(n,{key:k,code:k,keyCode:k==='Enter'?13:k==='ArrowDown'?40:32,bubbles:true,cancelable:true}))})};
+  var down=function(x){x.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,view:window}))};
+  var findNew=function(el,v,k,before){var c=leaves(v,k).filter(function(e){return before.indexOf(e)<0&&hit(e)});if(!c.length)return null;var ec=center(el);c.sort(function(a,b){var p=center(a),q=center(b);return Math.hypot(p[0]-ec[0],p[1]-ec[1])-Math.hypot(q[0]-ec[0],q[1]-ec[1])});return c[0]};
+  var scoped=function(scope,v,k){var out=[];scope.querySelectorAll('li,[role=option],div,span,a,p').forEach(function(e){var t=N(e.textContent);if(!okText(t,v,k))return;if(Array.from(e.children).some(function(c){return okText(N(c.textContent),v,k)}))return;var r=e.getBoundingClientRect();if(r.width>0&&r.height>0)out.push(e)});return out};
+  var pickLike=async function(inp,v,k,f,chk){
+    inp.scrollIntoView({block:'center'});await sleep(150);
+    var scope=inp.parentElement,got=[],step='';
+    for(var t=0;t<3&&!got.length;t++){
+      try{inp.focus()}catch(e){}try{inp.dispatchEvent(new FocusEvent('focusin',{bubbles:true}))}catch(e){}if(t>0)rcall(inp,'onFocus');
+      if(t===0)inp.click();else if(t===1){tap(inp)}else{rcall(inp,'onClick')}
+      for(var w=0;w<4&&!got.length;w++){await sleep(200);got=scoped(scope,v,k);if(!got.length&&scope.parentElement)got=scoped(scope.parentElement,v,k).filter(function(e){return !inp.parentElement.contains(e)||true})}}
+    if(!got.length){if(f)f.note=' (list did not open)';try{inp.blur()}catch(e){}return false}
+    var li=got[0].closest('li')||got[0];
+    var ways=[function(){li.click()},function(){tap(li)},function(){for(var q=got[0],i=0;q&&i<4;i++,q=q.parentElement){if(rcall(q,'onClick','',got[0])||rcall(q,'onMouseDown','',got[0]))return}}];
+    for(var m=0;m<ways.length;m++){
+      if(m>0&&!scoped(scope,v,k).length&&!(scope.parentElement&&scoped(scope.parentElement,v,k).length)){try{inp.focus()}catch(e){}inp.click();await sleep(350);var g2=scoped(scope,v,k);if(!g2.length)break;got=g2;li=got[0].closest('li')||got[0]}
+      ways[m]();await sleep(350);
+      if(!chk||chk()){try{inp.blur()}catch(e){}return true}}
+    if(f)f.note=' (list opened, click did not select; box shows "'+(inp.value||'')+'")';try{inp.blur()}catch(e){}return false};
+  var pickCustom=async function(el,v,k,f,chk){
+    if(f&&(f.ro||(f.lab&&f.lab.tagName==='INPUT'))){var okA=await pickLike(f.ro?el:f.lab,v,k,f,chk);if(okA)return true;f.n1=f.note}
+    el.scrollIntoView({block:'center'});await sleep(120);
+    var before=leaves(v,k).filter(hit),pick=null,o,j;
+    var openers=[
+      function(){try{el.focus()}catch(e){}try{el.dispatchEvent(new FocusEvent('focus'));el.dispatchEvent(new FocusEvent('focusin',{bubbles:true}))}catch(e){}},
+      function(){return rcall(el,'onFocus')},
+      function(){tap(el)},
+      function(){return rcall(el,'onClick')||rcall(el,'onMouseDown')},
+      function(){key(el,'ArrowDown');rcall(el,'onKeyDown','ArrowDown')},
+      function(){key(el,'Enter');rcall(el,'onKeyDown','Enter')}];
+    for(var s=0;s<openers.length&&!pick;s++){
+      if(openers[s]()===false)continue;
+      for(var w=0;w<(s===0?5:3)&&!pick;w++){await sleep(220);
+        o=optsNow();j=matchOpt(o.map(function(x){return [N(x.textContent),N(x.getAttribute('data-value')||x.getAttribute('value')||'')]}),v,k);
+        pick=j>=0?o[j]:findNew(el,v,k,before)}}
+    if(!pick){if(f)f.note=(f.n1||'')+' / backup: list did not open';try{el.blur()}catch(e){}return false}
+    var sels=[function(x){down(x)},
+      function(x){for(var q=x,i=0;q&&i<4;i++,q=q.parentElement){if(rcall(q,'onMouseDown','',x)||rcall(q,'onClick','',x)||rcall(q,'onPointerDown','',x))return}},
+      function(x){x.click()},
+      function(x){tap(x)}];
+    for(var m=0;m<sels.length;m++){
+      if(m>0&&!hit(pick)){var p2=findNew(el,v,k,before);if(p2)pick=p2;else{openers[0]();await sleep(300);p2=findNew(el,v,k,before);if(!p2)for(var z=1;z<4&&!p2;z++){openers[z]();await sleep(300);p2=findNew(el,v,k,before)}if(!p2)break;pick=p2}}
+      sels[m](pick);await sleep(300);
+      if(!chk||chk()){try{if(document.activeElement===el)el.blur()}catch(e){}return true}}
+    if(f)f.note=(f.n1||'')+' / backup: list opened, option would not select';try{el.blur()}catch(e){}return false};
+  var setOne=async function(a){var f=a.f,v=a.v,k=a.k,el=f.el;
+    if(f.r){var j=matchOpt(f.r.map(function(r){return [rlab(r),N(r.value)]}),v,k);if(j<0)return false;f.r[j].click();return true}
+    if(f.cb&&f.ro){f.note=' (choose this one yourself)';return false}
+    if(f.cb)return await pickCustom(el,v,k,f,function(){return isSet(a)});
+    if(el.tagName==='SELECT'){var o=Array.from(el.options),j2=matchOpt(o.map(function(x){return [N(x.text),N(x.value)]}),v,k);if(j2<0)return false;el.focus();Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(el,o[j2].value);el.selectedIndex=j2;fire(el,['input','change']);try{el.blur()}catch(e){}return true}
+    typeIn(el,k==='dob'?dobFmt(v,el):v);return true};
+  var bx=document.getElementById('tk-banner');if(bx)bx.remove();
+  bx=document.createElement('div');bx.id='tk-banner';
+  bx.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:2147483647;background:#c8102e;color:#fff;font:600 15px/1.4 -apple-system,system-ui,sans-serif;padding:12px 48px 12px 14px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-height:70vh;overflow:auto;text-align:left';
+  var hd=document.createElement('div');hd.textContent='Tatkal is filling…';bx.appendChild(hd);
+  var dt=document.createElement('div');dt.style.cssText='display:none;font-weight:400;font-size:14px;margin-top:8px;white-space:pre-wrap';bx.appendChild(dt);
+  var cl=document.createElement('button');cl.textContent='×';cl.setAttribute('aria-label','Close');cl.style.cssText='position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:18px;background:rgba(255,255,255,.22);color:#fff;font-size:22px;line-height:1';
+  cl.onclick=function(e){e.stopPropagation();bx.remove()};bx.appendChild(cl);
+  bx.onclick=function(){dt.style.display=dt.style.display==='none'?'block':'none'};
+  document.body.appendChild(bx);
+  var tries={},notes={};
+  for(var pass=0;pass<4;pass++){
+    var A=assign(),did=0;
+    for(var x=0;x<A.length;x++){var a=A[x];if(!a.k||!a.v||isSet(a))continue;var tk=a.k+'#'+a.i;tries[tk]=(tries[tk]||0)+1;if(tries[tk]>2)continue;
+      try{if(await setOne(a))did++;if(a.f.note)notes[tk]=a.f.note}catch(e){notes[tk]=' (error: '+String(e&&e.message||e).slice(0,90)+' @'+String(e&&e.stack||'').split('\n').slice(1,2).join('').replace(/^\s*at\s*/,'').slice(-60)+')'}}
+    if(pass>0&&!did)break;
+    await sleep(800);
+  }
+  var L={name:'Name',fname:'First name',lname:'Last name',age:'Age',gender:'Gender',idt:'Photo ID type',idn:'Photo ID number',dob:'Date of birth',mobile:'Mobile',email:'Email',pin:'PIN code',country:'Country',state:'State',dist:'District',city:'City',addr:'Address'};
+  var per={name:1,fname:1,lname:1,age:1,gender:1,idt:1,idn:1,dob:1};
+  var F2=assign(),ok=0,tot=0,lines=[],unk=[];
+  F2.forEach(function(a){
+    var box=a.f.r?(a.f.r[0].closest('fieldset,div')||a.f.r[0]):a.f.el;
+    if(!a.k){var l=labelOf(a.f);if(l&&unk.length<8)unk.push('? '+l);return}
+    var who=per[a.k]?' · person '+(a.i+1):'';tot++;
+    if(isSet(a)){ok++;lines.push('✓ '+L[a.k]+who);box.style.outline='3px solid #f6b40e'}
+    else{lines.push('✗ '+L[a.k]+who+(a.v?(a.f.ro?' — pick it from the list yourself':' — fill by hand'+(notes[a.k+'#'+a.i]||'')):' — not saved in Tatkal'));box.style.outline='3px solid #c8102e'}
+  });
+  hd.textContent=tot?('Tatkal filled '+ok+' of '+tot+' fields'+(ok<tot?' · tap to see which need you':' · check, then continue')+(F2.some(function(a){return a.k&&a.f.ro&&!isSet(a)})?'. Pick the dropdowns yourself, then click TTD Fill again for any boxes that appear.':'')):'Tatkal found no fields here yet. Open the pilgrim details step, then run it again.';
+  dt.textContent=lines.concat(unk.length?['','Not recognised:'].concat(unk):[]).join('\n');
+  return {ok:ok,tot:tot,lines:lines,unk:unk};
+}
+async function tkInspect(){
+  var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+  var N=function(s){return String(s||'').replace(/\s+/g,' ').trim()};
+  var desc=function(e){if(!e||!e.tagName)return String(e&&e.nodeName);return e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.getAttribute('name')?'[name='+e.getAttribute('name')+']':'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):'')+(e.getAttribute('role')?'[role='+e.getAttribute('role')+']':'')};
+  var pk=function(e){return e?Object.keys(e).filter(function(x){return x.indexOf('__reactProps')===0})[0]:null};
+  var rx=function(e){var k=pk(e);if(!k)return '';var p=e[k]||{};return Object.keys(p).filter(function(x){return typeof p[x]==='function'}).join(',')};
+  var chainR=function(e){var o=[];for(var i=0;e&&e.tagName&&i<4;i++,e=e.parentElement){var r=rx(e);o.push(desc(e)+(r?'{'+r+'}':''))}return o.join(' < ')};
+  var t0=Date.now(),log=[],n=0;
+  var L=function(s){if(n++<120)log.push(((Date.now()-t0)/1000).toFixed(2)+' '+s)};
+  var bar=document.createElement('div');bar.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:2147483647;background:#c8102e;color:#fff;font:600 16px system-ui;padding:12px 16px;border-radius:12px;pointer-events:none';
+  bar.textContent='Tatkal is watching: now click the first Gender box and choose Female. Report appears in 20 seconds.';document.body.appendChild(bar);
+  var evs=['pointerdown','mousedown','mouseup','click','focusin','focusout','keydown','input','change'];
+  var h=function(e){if(bar.contains(e.target))return;L(e.type+(e.isTrusted?'':' (script)')+' on '+chainR(e.target))};
+  evs.forEach(function(t){document.addEventListener(t,h,true)});
+  var mo=new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(a){if(a.nodeType!==1||bar.contains(a))return;var t=N(a.textContent);if(t.length>120)t=t.slice(0,120)+'…';L('ADDED '+desc(a)+' in '+desc(m.target)+' text "'+t+'" react{'+rx(a)+'}'+(a.firstElementChild?' first child '+desc(a.firstElementChild)+'{'+rx(a.firstElementChild)+'}':''))})})});
+  mo.observe(document.body,{childList:true,subtree:true});
+  var g=document.querySelector('input[name=gender]'),start=g?g.value:'';
+  for(var i=0;i<40;i++){await sleep(500);if(g&&g.value!==start){await sleep(800);break}}
+  evs.forEach(function(t){document.removeEventListener(t,h,true)});mo.disconnect();bar.remove();
+  var out=['TATKAL PAGE CHECK 4','gender value now: "'+(g?g.value:'no input')+'"','input react: '+(g?rx(g):'')].concat(log);
+  var t=out.join('\n');var w=document.createElement('div');w.style.cssText='position:fixed;left:10px;right:10px;top:10px;bottom:10px;z-index:2147483647;background:#fff;color:#000;border:3px solid #c8102e;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;font:14px system-ui';
+  var hd=document.createElement('b');hd.textContent='Tatkal page check 4 — copy this and paste it to Claude';var a=document.createElement('textarea');a.value=t;a.style.cssText='flex:1;font:12px monospace';
+  var b=document.createElement('button');b.textContent='Copy and close';b.style.cssText='padding:14px;background:#c8102e;color:#fff;border:0;border-radius:8px;font-weight:600;font-size:16px';
+  b.onclick=function(){a.focus();a.select();try{document.execCommand('copy')}catch(e){}try{navigator.clipboard.writeText(t)}catch(e){}b.textContent='Copied';setTimeout(function(){w.remove()},600)};
+  w.appendChild(hd);w.appendChild(a);w.appendChild(b);document.body.appendChild(w);
+}
+function fillData(){
+  const b=S.book,o={upper:b.upper,idt:b.idt},ps=b.sel.map(id=>S.people.find(p=>p.id===id)).filter(Boolean);
+  const c=S.people.find(p=>p.id===b.contact&&b.contact)||ps[0];
+  return {p:ps.map(p=>({name:val(p,'name',o),age:age(p),gender:p.gender||'',idt:val(p,'idt',o),idn:val(p,'idn',o),dob:p.dob||''})),m:c?c.mobile||'':'',e:c?c.email||'':'',a:c?{country:'India',state:val(c,'state'),dist:val(c,'dist'),city:val(c,'city'),pin:val(c,'pin'),addr:val(c,'full')}:{}};
+}
+const shortcutCode=()=>'('+tkFill.toString()+')('+JSON.stringify(fillData())+').then(function(){completion("done")},function(){completion("error")});';
+const inspCode=()=>'javascript:'+encodeURIComponent('void('+tkInspect.toString()+')()');
+const fillCode=()=>'javascript:'+encodeURIComponent('void('+tkFill.toString()+')('+JSON.stringify(fillData())+')');
+let showHow=false;
+function practice(){
+  const n=Math.max(1,S.book.sel.length);let h='';
+  for(let i=0;i<n;i++)h+=`<fieldset><legend>Pilgrim ${i+1}</legend><div class="two"><label class="fld"><span>Pilgrim Name *</span><input></label><label class="fld"><span>Age *</span><input type="number"></label></div><div class="two"><label class="fld"><span>Gender *</span><select><option value="">Select</option><option value="M">Male</option><option value="F">Female</option><option value="T">Transgender</option></select></label><label class="fld"><span>Photo ID Proof *</span><select><option value="">Select</option><option>AADHAR CARD</option><option>PAN CARD</option><option>PASSPORT</option><option>VOTER ID</option><option>DRIVING LICENSE</option></select></label></div><label class="fld"><span>&nbsp;</span><input placeholder="Enter ID Proof Number"></label></fieldset>`;
+  openSheet(`<h2>Practice form</h2><p class="note">A pretend booking page laid out like a typical pilgrim form. Tap Fill to watch the button work. Nothing here is sent anywhere.</p>
+  <form id="practice">${h}<fieldset><legend>Contact</legend><div class="two"><label class="fld"><span>Mobile Number</span><input type="tel"></label><label class="fld"><span>Email ID</span><input type="email"></label></div></fieldset></form>
+  <div class="sheet-foot"><button class="btn ghost" data-act="close">Close</button><span class="sp"></span><button class="btn red" data-act="run-practice">Fill</button></div>`);
+}
+
+/* ---------- booking ---------- */
+const TPL={
+  ttd:{name:'TTD Darshan',who:'Pilgrim',per:['name','age','gender','idt','idn'],con:['mobile','email'],link:['https://ttdevasthanams.ap.gov.in','Open TTD website'],checks:['Log in 10–15 minutes before release and stay on the booking page','Keep the phone with the registered mobile number next to you for the OTP','Unlock your UPI app and check your balance and daily limit','Wi‑Fi on, with mobile data ready as a backup','Every name and age must match that person’s photo ID','Practise the copy queue once so the order feels familiar']},
+  room:{name:'TTD Rooms',who:'Pilgrim',per:['name','age','gender','idt','idn'],con:['mobile','email','full','pin'],link:['https://ttdevasthanams.ap.gov.in','Open TTD website'],checks:['Book darshan first if you need both — rooms often need the darshan details','Log in early and keep the OTP phone nearby','Keep UPI ready for payment']},
+  irctc:{name:'IRCTC Tatkal',who:'Passenger',per:['name','age','gender'],con:['mobile'],link:['https://www.irctc.co.in','Open IRCTC'],checks:['Make sure your IRCTC account is Aadhaar-verified','Also save passengers in your IRCTC master list beforehand','Check the Tatkal opening time for your class on IRCTC and set it above','Keep UPI ready — it is usually the quickest way to pay','Log in a few minutes early and keep the booking page open']},
+  form:{name:'Any form',who:'Person',per:['name','gender','dob','age','mobile','email','idt','idn','full','pin'],con:[],link:null,checks:['Pick the people, then fill field by field with Copy & next']}
+};
+function steps(){
+  const b=S.book,t=TPL[b.tpl]||TPL.ttd,o={upper:b.upper,idt:b.idt},out=[];
+  b.sel.map(id=>S.people.find(p=>p.id===id)).filter(Boolean).forEach((p,i)=>t.per.forEach(k=>out.push({g:`${t.who} ${i+1} · ${first(p.name)}`,k,l:LAB[k],v:val(p,k,o)})));
+  const c=S.people.find(p=>p.id===b.contact&&b.contact)||S.people.find(p=>p.id===b.sel[0]);
+  if(c)t.con.forEach(k=>out.push({g:`Contact · ${first(c.name)}`,k,l:LAB[k],v:val(c,k,o)}));
+  return out;
+}
+function renderBook(){
+  const b=S.book;if(!TPL[b.tpl])b.tpl='ttd';
+  const t=TPL[b.tpl],st=steps(),ch=b.checks[b.tpl]||[];
+  if(bq.pos>=st.length)bq.pos=Math.max(0,st.length-1);
+  const cur=st[bq.pos],usesId=t.per.includes('idn')||t.con.includes('idn');
+  const conId=b.contact||b.sel[0]||'';
+  $('#v-book').innerHTML=`
+  <div class="tpls" role="tablist" aria-label="Booking type">${Object.entries(TPL).map(([k,v])=>`<button class="chip ${k===b.tpl?'on':''}" role="tab" aria-selected="${k===b.tpl}" data-act="tpl" data-k="${k}">${v.name}</button>`).join('')}</div>
+  <section class="clock card" data-s="calm">
+    <div class="ring-w"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="r0"/><circle id="ring" cx="60" cy="60" r="52" class="r1" pathLength="100" stroke-dasharray="100 100"/></svg>
+    <div class="clock-in"><div id="cd" class="cd">--:--</div><div id="cd-s" class="cd-s">until release</div></div></div>
+    <div><label class="fld"><span>Booking opens at</span><input id="b-time" type="time" step="1" value="${esc(b.time)}"></label><div class="now">Phone time <b id="nowc">--:--:--</b></div><p id="cd-tip" class="tip"></p></div>
+  </section>
+  <section class="card"><h3>Who’s going?</h3><p class="note">Tap in the order you want them filled.</p>
+    <div class="pick">${S.people.map(p=>{const n=b.sel.indexOf(p.id);return `<button class="pchip ${n>=0?'on':''}" data-act="sel" data-id="${p.id}" style="--c:${hue(p.name)}" aria-pressed="${n>=0}"><i>${n>=0?n+1:''}</i>${esc(first(p.name)||'Unnamed')}</button>`}).join('')||'<p class="note">Add family members first, in the Family tab.</p>'}</div>
+    ${usesId?`<label class="fld"><span>Photo ID to use (falls back to any saved ID)</span><select id="b-idt">${IDS.map(([k,l])=>`<option value="${k}" ${k===b.idt?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
+    ${t.con.length&&S.people.length?`<label class="fld"><span>Contact details from</span><select id="b-con">${S.people.map(p=>`<option value="${p.id}" ${p.id===conId?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>`:''}
+    <label class="tog"><input id="b-up" type="checkbox" ${b.upper?'checked':''}> Names in CAPITALS</label>
+  </section>
+  ${(()=>{const c=S.people.find(p=>p.id===conId);if(!c)return '';const rows=[['Email',c.email],['Mobile',c.mobile],['Address',(c.addr||{}).line],['City',(c.addr||{}).city],['District',(c.addr||{}).dist],['State',(c.addr||{}).state],['PIN code',(c.addr||{}).pin]];const miss=rows.filter(r=>!r[1]).length;
+    return `<section class="card"><div class="q-top"><h3>General details</h3><button class="btn ghost sm" data-act="edit" data-id="${c.id}">Edit</button></div><p class="note">Filled into the booking page’s General Details from ${esc(c.name)}’s profile.${miss?` ${miss} missing — tap Edit to add.`:''}</p><div class="steps">${rows.map(r=>`<div class="st" style="cursor:default"><span>${r[0]}</span><b>${r[1]?esc(r[1]):'<span style="color:var(--red-d)">missing</span>'}</b></div>`).join('')}</div></section>`})()}
+  ${b.sel.length?`<section class="card fill"><h3>One-tap fill button</h3><p class="note">Fills every selected person on the booking page at once — no switching apps. Save it once as a Safari bookmark, then tap it on the pilgrim details page.</p>
+    <button class="btn red wide" data-act="fill-copy">Copy fill code for ${b.sel.length} ${b.sel.length>1?'people':'person'}</button>
+    <button class="btn ghost wide" data-act="fill-sc">Copy code for Shortcuts app</button>
+    <div class="row-btns"><button class="btn ghost" data-act="fill-test">Try on practice form</button><button class="btn ghost" data-act="fill-how" aria-expanded="${showHow}">${showHow?'Hide setup steps':'Setup steps'}</button></div>
+    ${showHow?`<ol class="howto">
+      <li>Tap <b>Copy fill code</b> above.</li>
+      <li>Open <b>Safari</b> and go to any website, for example google.com.</li>
+      <li>Tap the <b>Share</b> button (square with an arrow) → <b>Add Bookmark</b> → change the name to <b>TTD Fill</b> → <b>Save</b>.</li>
+      <li>Tap the <b>Bookmarks</b> button (open book) → <b>Edit</b> → tap <b>TTD Fill</b>.</li>
+      <li>Tap the web address line under the name, delete everything in it, paste the code → <b>Done</b>.</li>
+      <li>On the TTD page where you enter pilgrim details, tap the address bar, type <b>TTD Fill</b>, and tap the bookmark that appears.</li>
+      <li>Check every field, then continue to payment.</li>
+    </ol>
+    <p class="note">Laptop with Chrome: press Ctrl+D (Cmd+D on Mac) to bookmark any page, then edit it, paste the code in the URL box, and click the bookmark on the booking page. When you change who’s going, copy a new code and replace the old one in the bookmark. The code holds these details without encryption.</p>`:''}
+  </section>`:''}
+  ${st.length?`<section class="card"><div class="q-top"><h3>Copy queue</h3><span class="q-n">${bq.pos+1} / ${st.length}</span></div>
+    <div class="now-step"><small>${esc(cur.g)}</small><div class="ns-l">${esc(cur.l)}</div><div class="ns-v ${cur.v?'':'miss'}">${cur.v?esc(pretty(cur.k,cur.v)):'Not saved — add it in Family'}</div><div class="bar-p"><i style="width:${(bq.done.size/st.length*100).toFixed(1)}%"></i></div></div>
+    <div class="q-btns"><button class="btn ghost" data-act="q-prev" ${bq.pos?'':'disabled'}>‹ Back</button><button class="btn red big" data-act="q-next">Copy &amp; next</button><button class="btn ghost" data-act="q-reset">Reset</button></div>
+    <ol class="steps">${st.map((s,i)=>`${i===0||st[i-1].g!==s.g?`<li class="sg">${esc(s.g)}</li>`:''}<li><button class="st ${i===bq.pos?'cur':''} ${bq.done.has(i)?'done':''}" data-act="q-go" data-i="${i}"><span>${esc(s.l)}</span><b>${s.v?esc(pretty(s.k,s.v)):'—'}</b></button></li>`).join('')}</ol>
+  </section>`:''}
+  <section class="card"><h3>Before the rush</h3><ul class="checks">${t.checks.map((c,i)=>`<li><label><input type="checkbox" data-act="chk" data-i="${i}" ${ch[i]?'checked':''}><span>${c}</span></label></li>`).join('')}</ul>
+  ${t.link?`<a class="btn ghost wide" href="${t.link[0]}" target="_blank" rel="noopener">${t.link[1]} ↗</a>`:''}</section>`;
+  tick();
+}
+function target(){
+  const [h,m,s]=String(S.book.time||'10:00:00').split(':').map(Number),n=new Date(),t=new Date(n);
+  t.setHours(h||0,m||0,s||0,0);if(n-t>30*60000)t.setDate(t.getDate()+1);return t;
+}
+function tick(){
+  if(!S||view!=='book')return;const el=$('#cd');if(!el)return;
+  const n=new Date(),t=target(),d=t-n,card=$('.clock');let st;
+  $('#nowc').textContent=hms(n);
+  if(d>0){const s=Math.ceil(d/1000);el.textContent=dur(s);$('#cd-s').textContent='until '+hm12(t);st=s<=60?'hot':s<=900?'warm':'calm';$('#ring').setAttribute('stroke-dasharray',`${Math.min(100,d/9000).toFixed(2)} 100`)}
+  else{el.textContent='LIVE';$('#cd-s').textContent='opened '+dur(Math.floor(-d/1000))+' ago';st='live';$('#ring').setAttribute('stroke-dasharray','100 100')}
+  if(card.dataset.s!==st){card.dataset.s=st;$('#cd-tip').textContent={calm:'Relax. Tick the list below, and come back 15 minutes before. The ring drains over the last 15 minutes.',warm:'Log in now and keep the OTP phone beside you.',hot:'Final minute — stay on the page and be ready to refresh right at release.',live:'It’s open — fill the form with Copy & next.'}[st]}
+}
+setInterval(tick,250);
+
+/* ---------- snippets ---------- */
+function renderSnips(){
+  $('#v-snips').innerHTML=`<form id="sf" class="card add" data-id=""><h3>Quick snippets</h3><p class="note">UPI IDs, usernames, PNRs, office address — anything you paste often.</p>
+    <div class="two"><input id="s-l" placeholder="Label, e.g. UPI ID" aria-label="Label"><input id="s-v" placeholder="Value" aria-label="Value"></div>
+    <button class="btn red wide" type="submit">Save snippet</button></form>
+  <input id="q-sn" class="search" type="search" placeholder="Search snippets" value="${esc(sq)}" aria-label="Search snippets">
+  <div id="sn-list"></div>
+  <section class="card"><div class="q-top"><h3>Recent copies</h3>${S.hist.length?'<button class="btn ghost sm" data-act="clear-h">Clear</button>':''}</div>
+  <ul class="hist">${S.hist.length?S.hist.map((h,i)=>`<li><button class="row" data-act="h-copy" data-i="${i}"><span class="rl">${esc(h.l)} · ${ago(h.t)}</span><span class="rv">${esc(h.s?mask(h.v):h.v)}</span><span class="cp">Copy</span></button></li>`).join(''):`<li class="note">${S.set.hist?'Everything you copy shows up here, so you can paste it again.':'Turned off in Settings.'}</li>`}</ul></section>`;
+  renderSnipList();
+}
+function renderSnipList(){
+  const l=S.snips.filter(s=>!sq||(s.l+' '+s.v).toLowerCase().includes(sq)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+  $('#sn-list').innerHTML=l.length?l.map(s=>`<div class="sn ${s.pin?'pinned':''}"><button class="row" data-act="s-copy" data-id="${s.id}"><span class="rl">${s.pin?'★ ':''}${esc(s.l)}</span><span class="rv">${esc(s.v)}</span><span class="cp">Copy</span></button><div class="sn-a"><button class="btn ghost sm" data-act="s-pin" data-id="${s.id}">${s.pin?'Unpin':'Pin to top'}</button><button class="btn ghost sm" data-act="s-edit" data-id="${s.id}">Edit</button><button class="btn ghost sm" data-act="s-del" data-id="${s.id}">Delete</button></div></div>`).join(''):`<p class="note">${S.snips.length?'No snippet matches that.':'No snippets yet — add one above.'}</p>`;
+}
+
+/* ---------- settings ---------- */
+function renderMore(){
+  $('#v-more').innerHTML=`<section class="card"><h3>Security</h3>
+    <label class="fld"><span>Auto-lock after</span><select id="m-lock">${[[1,'1 minute'],[3,'3 minutes'],[5,'5 minutes'],[15,'15 minutes'],[0,'Never']].map(([v,l])=>`<option value="${v}" ${+S.set.lock===v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="tog"><input id="m-keep" type="checkbox" ${S.set.keepBook?'checked':''}> Stay unlocked while the Booking tab is open</label>
+    <label class="tog"><input id="m-hist" type="checkbox" ${S.set.hist?'checked':''}> Keep a list of recent copies</label>
+    <div class="row-btns"><button class="btn ghost" data-act="chg-pin">Change PIN</button><button class="btn ghost" data-act="lock">Lock now</button></div></section>
+  <section class="card"><h3>Backup and share with family</h3><p class="note">This code holds everything, encrypted with your PIN. Keep it in Notes, or send it to family — they paste it on their phone and enter your PIN to get the same details.</p>
+    <label class="fld"><span>Your backup code</span><textarea id="m-code" rows="2" readonly>Preparing…</textarea></label>
+    <button class="btn red wide" data-act="backup">Copy backup code</button>
+    <label class="fld" style="margin-top:16px"><span>Restore or merge a code</span><textarea id="m-imp" rows="3" placeholder="Paste a code that starts with TATKAL1."></textarea></label>
+    <button class="btn ghost wide" data-act="import">Restore…</button></section>
+  <section class="card"><h3>Where your data lives</h3><p class="note">Only in this browser on this device, locked with AES‑256 using your PIN. Nothing is uploaded. Clearing website data or switching browsers removes it, so keep a fresh backup code.${persistOK?'':' <b>This browser is blocking storage right now — changes will be lost when you close the page, so copy a backup code.</b>'}</p>
+    <button class="btn danger wide" data-act="reset">Erase vault on this device</button></section>`;
+  backupCode='';
+  seal(S,KEY,SALT,PLEN).then(b=>{backupCode='TATKAL1.'+b64(te.encode(JSON.stringify(b)));const c=$('#m-code');if(c)c.value=backupCode});
+}
+function mergeIn(d){
+  let n=0;for(const key of ['people','snips']){const m=new Map(S[key].map(x=>[x.id,x]));for(const x of d[key]){if(!m.has(x.id))n++;m.set(x.id,x)}S[key]=[...m.values()]}return n;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  switch(a){
+    case 'key':lockKey(b.dataset.k);break;
+    case 'cancel-pin':lk.changing=false;enterApp();break;
+    case 'nav':view=b.dataset.v;render();scrollTo(0,0);break;
+    case 'lock':lockNow();break;
+    case 'close':closeSheet();break;
+    case 'confirm-yes':{const f=pendingConfirm;pendingConfirm=null;if(f)f();break}
+    case 'toggle':opened[id]=!opened[id];renderFamList();break;
+    case 'reveal':reveal[id]=!reveal[id];renderFamList();break;
+    case 'add-person':editPerson('');break;
+    case 'edit':editPerson(id);break;
+    case 'add-x':$('#xf').insertAdjacentHTML('beforeend',xrow());$('#xf .xr:last-child .xk').focus();break;
+    case 'rm-x':b.closest('.xr').remove();break;
+    case 'copy-f':{const p=S.people.find(x=>x.id===id);if(!p)break;const k=b.dataset.k;
+      if(k[0]==='x'){const x=p.extra[+k.slice(1)];if(x)copy(x.v,x.k||'Note',false)}else copy(val(p,k),LAB[k],SENS.has(k));break}
+    case 'copy-all':{const p=S.people.find(x=>x.id===id);if(!p)break;
+      const txt=FAMROWS.filter(k=>!['city','state','pin'].includes(k)).map(k=>{const v=val(p,k);return v?`${LAB[k]}: ${pretty(k,v)}`:''}).concat((p.extra||[]).map(x=>x.v?`${x.k||'Note'}: ${x.v}`:'')).filter(Boolean).join('\n');
+      copy(txt,'all details of '+first(p.name),true);break}
+    case 'del-person':{const p=S.people.find(x=>x.id===id);if(!p)break;
+      confirmSheet(`Delete ${p.name||'this person'}?`,'Their saved details will be removed from this device.','Delete',()=>{S.people=S.people.filter(x=>x.id!==id);S.book.sel=S.book.sel.filter(x=>x!==id);if(S.book.contact===id)S.book.contact='';bq={pos:0,done:new Set()};save();closeSheet();render();toast('Deleted')});break}
+    case 'tpl':S.book.tpl=b.dataset.k;bq={pos:0,done:new Set()};save();renderBook();break;
+    case 'sel':{const s=S.book.sel,i=s.indexOf(id);if(i>=0)s.splice(i,1);else s.push(id);bq={pos:0,done:new Set()};save();renderBook();break}
+    case 'q-next':{const st=steps();if(!st.length)break;const pos=bq.pos,s=st[pos];const ok=await copy(s.v,s.l,SENS.has(s.k));
+      if(ok)bq.done.add(pos);if(ok||!s.v){if(pos<st.length-1)bq.pos=pos+1;else if(ok)setTimeout(()=>toast('All fields copied ✓'),900)}renderBook();break}
+    case 'fill-copy':{const ok=await copyText(fillCode());toast(ok?'Fill code copied — paste it into your TTD Fill bookmark':'Copy blocked — try again',ok?'':'warn');break}
+    case 'fill-sc':{const ok=await copyText(shortcutCode());toast(ok?'Shortcuts code copied':'Copy blocked — try again',ok?'':'warn');break}
+    case 'fill-insp':{const ok=await copyText(inspCode());toast(ok?'Page check code copied':'Copy blocked — try again',ok?'':'warn');break}
+    case 'fill-how':showHow=!showHow;renderBook();break;
+    case 'fill-test':practice();break;
+    case 'run-practice':{const f=$('#practice');if(f){f.reset();tkFill(fillData(),f)}break}
+    case 'q-prev':bq.pos=Math.max(0,bq.pos-1);renderBook();break;
+    case 'q-reset':bq={pos:0,done:new Set()};renderBook();toast('Queue reset');break;
+    case 'q-go':{const st=steps(),i=+b.dataset.i,s=st[i];if(!s)break;bq.pos=i;if(await copy(s.v,s.l,SENS.has(s.k)))bq.done.add(i);renderBook();break}
+    case 'chk':{const t=S.book.tpl;const arr=S.book.checks[t]||(S.book.checks[t]=[]);arr[+b.dataset.i]=b.checked;save();break}
+    case 's-copy':{const s=S.snips.find(x=>x.id===id);if(s)copy(s.v,s.l,false);break}
+    case 's-pin':{const s=S.snips.find(x=>x.id===id);if(s){s.pin=!s.pin;save();renderSnipList()}break}
+    case 's-edit':{const s=S.snips.find(x=>x.id===id);if(!s)break;$('#s-l').value=s.l;$('#s-v').value=s.v;$('#sf').dataset.id=s.id;$('#sf button[type=submit]').textContent='Update snippet';scrollTo({top:0,behavior:'smooth'});$('#s-v').focus();break}
+    case 's-del':{const s=S.snips.find(x=>x.id===id);if(!s)break;confirmSheet(`Delete “${s.l}”?`,'This snippet will be removed.','Delete',()=>{S.snips=S.snips.filter(x=>x.id!==id);save();closeSheet();renderSnipList()});break}
+    case 'h-copy':{const h=S.hist[+b.dataset.i];if(h){await copy(h.v,h.l,h.s);renderSnips()}break}
+    case 'clear-h':S.hist=[];save();renderSnips();break;
+    case 'chg-pin':startChangePin();break;
+    case 'backup':{if(!backupCode){toast('One moment — preparing the code','warn');break}const ok=await copyText(backupCode);toast(ok?'Backup code copied — paste it somewhere safe':'Copy blocked — long-press the code to copy',ok?'':'warn');break}
+    case 'import':{const raw=($('#m-imp').value||'').trim();let blob=null;
+      try{if(!raw.startsWith('TATKAL1.'))throw 0;blob=JSON.parse(td.decode(ub64(raw.slice(8))));if(!blob.c||!blob.s||!blob.i)throw 0}catch(_){toast('That doesn’t look like a Tatkal backup code','warn');break}
+      pendingImport=blob;
+      openSheet(`<h2>Restore a backup</h2><p class="note">Enter the PIN of the phone the code came from. Merge adds their people and snippets to yours; Replace swaps your vault for theirs.</p><form id="impf"><label class="fld"><span>PIN for this code</span><input id="imp-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></label><div class="sheet-foot"><button type="button" class="btn ghost" data-act="close">Cancel</button><span class="sp"></span><button class="btn ghost" name="m" value="replace">Replace mine</button><button class="btn red" name="m" value="merge">Merge</button></div></form>`);
+      setTimeout(()=>$('#imp-pin')?.focus(),60);break}
+    case 'reset':confirmSheet('Erase the vault?','Every saved person, snippet and setting on this device will be deleted. Only a backup code can bring them back.','Erase everything',()=>{lsDel();S=null;KEY=null;bq={pos:0,done:new Set()};opened={};closeSheet();showLock();toast('Vault erased')});break;
+  }
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('submit',async e=>{
+  const f=e.target;
+  if(f.id==='pf'){e.preventDefault();savePerson(f)}
+  else if(f.id==='sf'){e.preventDefault();const l=$('#s-l').value.trim(),v=$('#s-v').value.trim();if(!v){toast('Type a value to save','warn');return}
+    const eid=f.dataset.id,s=eid&&S.snips.find(x=>x.id===eid);
+    if(s){s.l=l||'Snippet';s.v=v}else S.snips.unshift({id:uid(),l:l||'Snippet',v,pin:false});
+    save();renderSnips();toast(s?'Snippet updated':'Snippet saved')}
+  else if(f.id==='impf'){e.preventDefault();const mode=e.submitter?.value||'merge',pin=$('#imp-pin').value;
+    try{const r=await unseal(pendingImport,pin),d=normalize(r.data);let msg;
+      if(mode==='replace'){d.set=S.set;S=d;msg='Vault replaced from backup'}else{const n=mergeIn(d);msg=`Merged — ${n} new item${n===1?'':'s'} added`}
+      pendingImport=null;bq={pos:0,done:new Set()};save();closeSheet();render();toast(msg)}
+    catch(_){toast('Wrong PIN for this code','warn');$('#imp-pin').value=''}}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q-fam'){q=t.value.trim().toLowerCase();renderFamList()}
+  else if(t.id==='q-sn'){sq=t.value.trim().toLowerCase();renderSnipList()}
+  else if(t.id==='f-aadhaar'){t.value=t.value.replace(/\D/g,'').slice(0,12).replace(/(\d{4})(?=\d)/g,'$1 ')}
+  else if(t.id==='f-mobile'||t.id==='f-pin'){t.value=t.value.replace(/\D/g,'')}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;if(!S)return;
+  switch(t.id){
+    case 'b-time':S.book.time=t.value||'10:00:00';save();tick();break;
+    case 'b-idt':S.book.idt=t.value;save();renderBook();break;
+    case 'b-con':S.book.contact=t.value;save();renderBook();break;
+    case 'b-up':S.book.upper=t.checked;save();renderBook();break;
+    case 'm-lock':S.set.lock=+t.value;save();break;
+    case 'm-keep':S.set.keepBook=t.checked;save();break;
+    case 'm-hist':S.set.hist=t.checked;if(!t.checked)S.hist=[];save();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(!$('#lock').hidden&&$('#sheet').hidden){if(/^\d$/.test(e.key))lockKey(e.key);else if(e.key==='Backspace')lockKey('del');else if(e.key==='Enter')lockKey('ok');return}
+  if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet();
+});
+
+if(!window.crypto||!crypto.subtle){$('#lock').hidden=false;$('#lk-title').textContent='This browser can’t encrypt';$('#lk-sub').textContent='Open this page in an up-to-date Safari or Chrome.';}
+else showLock();
+}
+</script>
+</body>
+</html>
